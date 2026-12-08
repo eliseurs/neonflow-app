@@ -13,7 +13,7 @@ beforeEach(() => vi.resetAllMocks());
 
 const area = (over: Partial<PartnerAreaData> = {}): PartnerAreaData => ({
   partner: { id: "p1", name: "Pedro", kinds: ["proprietario"], referral_code: "PEDRO2" },
-  vehicles: [{ id: "v1", name: "Jetta Pedro", plate: "AAA1A11", in_maintenance: true }],
+  vehicles: [{ id: "v1", name: "Jetta Pedro", plate: "AAA1A11", in_maintenance: true, listing_status: "pendente_seguro" }],
   bookings: [
     {
       id: "b1", vehicle_name: "Jetta Pedro", start_at: "2026-12-10T13:00:00Z", end_at: "2026-12-12T13:00:00Z", stage: "encerrada", days: 2,
@@ -46,6 +46,7 @@ describe("área do parceiro", () => {
     expect(within(bookings).getByText(/atraso de 30 min/)).toBeInTheDocument();
     expect(within(bookings).getByText(/gerado no encerramento/)).toBeInTheDocument();
     expect(screen.getByText("Em manutenção")).toBeInTheDocument();
+    expect(screen.getByText("Falta seguro")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Minhas corridas" })).toBeNull();
     expect(within(screen.getByRole("region", { name: "Minhas indicações" })).getByText(/percentual a definir/)).toBeInTheDocument();
     expect(screen.getByText(/Recebido:/)).toHaveTextContent("280,00");
@@ -73,7 +74,7 @@ describe("área do parceiro", () => {
     vi.mocked(partnerAreaService.area).mockResolvedValue(
       area({
         partner: { id: "p2", name: "Mário", kinds: ["proprietario", "motorista"], referral_code: "MARIO2" },
-        vehicles: [{ id: "v7", name: "Spin Mário", plate: "CCC3C33", in_maintenance: false }],
+        vehicles: [{ id: "v7", name: "Spin Mário", plate: "CCC3C33", in_maintenance: false, listing_status: "aprovado" }],
         bookings: [], referrals: [],
         offers: [{ id: "t9", pickup_at: "2026-12-11T11:30:00Z", origin: "CXJ", destination: "Canela", flight: "", passengers: 1, client_name: "Bia", offer_cents: 25000 }],
         rides: [{ id: "t1", pickup_at: "2026-12-10T11:30:00Z", origin: "POA", destination: "Gramado", flight: "", passengers: 2, client_name: "Ana", stage: "com_motorista", driver_cents: 30000, payout: null }],

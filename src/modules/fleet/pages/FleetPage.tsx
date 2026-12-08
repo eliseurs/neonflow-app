@@ -14,7 +14,7 @@ import { EmptyState, ErrorNote, Loading, Panel } from "@/shared/ui/Panel";
 import { buttonClass } from "@/shared/ui/buttonClass";
 import { FleetComparison } from "../components/FleetComparison";
 import { VehicleForm } from "../components/VehicleForm";
-import { CATEGORY_LABEL, GEAR_LABEL, VEHICLE_STATUS, formatPlate, kmPlanLabel, minDaysLabel, vehicleStatus, type Vehicle } from "../model/fleet.types";
+import { CATEGORY_LABEL, GEAR_LABEL, LISTING_STATUS, VEHICLE_STATUS, formatPlate, kmPlanLabel, minDaysLabel, vehicleStatus, type Vehicle } from "../model/fleet.types";
 import { fleetService } from "../services/fleet.service";
 
 export function FleetPage() {
@@ -60,6 +60,7 @@ export function FleetPage() {
               <div className="flex items-start justify-between gap-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">{CATEGORY_LABEL[v.category]}</p>
                 <Badge tone={VEHICLE_STATUS[vehicleStatus(v)].tone}>{VEHICLE_STATUS[vehicleStatus(v)].label}</Badge>
+                {v.listing_status !== "aprovado" && <Badge tone={LISTING_STATUS[v.listing_status].tone}>{LISTING_STATUS[v.listing_status].label}</Badge>}
               </div>
                             <h2 className="mt-3 font-serif text-2xl font-light">
                 <Link to={`/frota/${v.id}`} className="hover:text-gold">{v.name}</Link>

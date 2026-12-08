@@ -33,6 +33,8 @@ export interface Vehicle {
   description: string;
   /** Mínimo de diárias deste carro; null = o mínimo geral de 1 (RN-02.32). */
   min_days: number | null;
+  /** Situação do cadastro (RN-01.11): só "aprovado" vai ao site e aceita reserva. */
+  listing_status: ListingStatus;
   created_at: string;
   updated_at: string;
   /** Calculado pela API nas leituras da frota (RN-01.1, RN-01.3, RN-01.6). */
@@ -65,7 +67,33 @@ export function vehicleStatus(v: Pick<Vehicle, "status" | "in_maintenance">): Ve
   return v.status ?? (v.in_maintenance ? "manutencao" : "livre");
 }
 
-export type VehicleRequest = Omit<Vehicle, "id" | "created_at" | "updated_at" | "status" | "next_booking">;
+export type VehicleRequest = Omit<Vehicle, "id" | "created_at" | "updated_at" | "status" | "next_booking" | "listing_status">;
+
+export type ListingStatus =
+  | "pendente_titularidade" | "pendente_autorizacao" | "pendente_seguro" | "pendente_vistoria" | "aprovado" | "bloqueado";
+
+export const LISTING_STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
+  pendente_titularidade: { label: "Conferir titular", tone: "warn" },
+  pendente_autorizacao: { label: "Falta autorização", tone: "warn" },
+  pendente_seguro: { label: "Falta seguro", tone: "warn" },
+  pendente_vistoria: { label: "Falta vistoria", tone: "warn" },
+  aprovado: { label: "Aprovado para locação", tone: "ok" },
+  bloqueado: { label: "Bloqueado", tone: "muted" },
+};
+
+export interface ListingRequest {
+  status: ListingStatus;
+  reason: string;
+}
+
+export interface ListingEvent {
+  from_status: ListingStatus | null;
+  to_status: ListingStatus;
+  reason: string;
+  user_id: string | null;
+  role: string;
+  created_at: string;
+}
 
 export const CATEGORY_LABEL: Record<Category, string> = { economy: "Economy", premium: "Premium" };
 export const GEAR_LABEL: Record<Gear, string> = { manual: "Manual", automatico: "Automático" };

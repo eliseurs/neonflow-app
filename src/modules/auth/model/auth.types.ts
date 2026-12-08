@@ -11,6 +11,7 @@ export type Permission =
   | "termos.publicar"
   | "usuarios"
   | "auditoria"
+  | "frota.aprovar"
   | "area.parceiro"
   | "area.cliente";
 
