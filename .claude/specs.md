@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-07] — Situação do cadastro do veículo (API RN-01.11)
+
+- Ficha do carro: painel "Situação do cadastro" com o selo, "Alterar situação" com motivo e o histórico (`ListingPanel`, `POST /vehicles/:id/listing`, `GET /vehicles/:id/listing-events`). "Aprovado para locação" só aparece com a permissão `frota.aprovar` (admin).
+- Frota e Ficha: selo da situação quando o carro não está aprovado. Área do parceiro: o mesmo selo em "Meus carros".
+- Tipos: `listing_status` em `Vehicle` e `AreaVehicle`, `LISTING_STATUS`, permissão `frota.aprovar`.
+- Ajuda: artigo Frota com a seção "Aprovar o carro para locação", a saída "Não aprovado" e duas dúvidas.
+- Testes: aprovação pelo admin, central sem a opção, selo na área do parceiro. 274 testes passando.
+
+---
+
 ## [2026-11-16] — Reserva na página do carro, sem conta (API RN-02.38)
 
 - `CarRequestForm` na página do carro (PT/EN): retirada e devolução → valor do período (`GET /public/fleet/:id/quote`), aviso se o carro já está reservado; nome, e-mail, WhatsApp e local → `POST /public/requests` e o aviso "enviamos um link". Cliente já logado pede direto pela conta, sem o e-mail. "Pedir pelo WhatsApp" (antes "Pedir este carro") e "Falar no WhatsApp" continuam abaixo, como alternativa.

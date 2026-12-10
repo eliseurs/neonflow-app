@@ -43,7 +43,7 @@ describe("CarPage", () => {
     expect(document.body.textContent).not.toMatch(/R\\$\\s?\\d/);
     expect(screen.getByRole("link", { name: "Pedir pelo WhatsApp" })).toHaveAttribute("href", "/?carro=Jetta%20Confortline#contato");
     expect(decodeURIComponent(screen.getByRole("link", { name: /Falar no WhatsApp/ }).getAttribute("href")!)).toContain("Tenho interesse no Jetta Confortline");
-    expect(document.title).toBe("Jetta Confortline · Neon Flow");
+    await waitFor(() => expect(document.title).toBe("Jetta Confortline · Neon Flow")); // o título é posto num efeito, depois da renderização
   });
 
   it("galeria: setas, miniaturas e tela cheia com teclado", async () => {

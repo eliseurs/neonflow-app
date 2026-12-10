@@ -12,9 +12,10 @@ import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { PageHeader } from "@/shared/ui/Heading";
 import { ErrorNote, Loading, Panel } from "@/shared/ui/Panel";
+import { ListingPanel } from "../components/ListingPanel";
 import { MaintenanceLog } from "../components/MaintenanceLog";
 import { VehicleForm } from "../components/VehicleForm";
-import { CATEGORY_LABEL, FEATURES, FUEL_LABEL, GEAR_LABEL, VEHICLE_STATUS, formatPlate, kmPlanLabel, minDaysLabel, vehicleStatus } from "../model/fleet.types";
+import { CATEGORY_LABEL, FEATURES, FUEL_LABEL, GEAR_LABEL, LISTING_STATUS, VEHICLE_STATUS, formatPlate, kmPlanLabel, minDaysLabel, vehicleStatus } from "../model/fleet.types";
 import { fleetService } from "../services/fleet.service";
 
 function Metric({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
@@ -74,6 +75,7 @@ export function VehicleDetailPage() {
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <Badge tone={st.tone}>{st.label}</Badge>
+            {v.listing_status !== "aprovado" && <Badge tone={LISTING_STATUS[v.listing_status].tone}>{LISTING_STATUS[v.listing_status].label}</Badge>}
             <a href={`/carros/${v.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold hover:underline">
               Ver no site <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
@@ -81,6 +83,8 @@ export function VehicleDetailPage() {
           </div>
         }
       />
+
+      <ListingPanel vehicleId={v.id} status={v.listing_status} />
 
       <Panel className="p-6 md:p-8">
         <h2 className="font-serif text-2xl font-light">Desempenho</h2>

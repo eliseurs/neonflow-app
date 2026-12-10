@@ -1,4 +1,5 @@
 // Espelha internal/domain/partnerarea da API: a área do parceiro logado (RN-07.8 a 07.11).
+import type { ListingStatus } from "@/modules/fleet/model/fleet.types";
 import type { Stage } from "@/modules/bookings/model/booking.types";
 import type { PartnerKind } from "@/modules/partners/model/partners.types";
 import type { TransferStage } from "@/modules/transfers/model/transfer.types";
@@ -24,6 +25,7 @@ export interface AreaVehicle {
   name: string;
   plate: string;
   in_maintenance: boolean;
+  listing_status: ListingStatus;
 }
 
 export interface AreaBooking {

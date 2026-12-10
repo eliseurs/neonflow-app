@@ -12,6 +12,7 @@ export const vehicle = (over: Partial<Vehicle> = {}): Vehicle => ({
   gear: "automatico",
   daily_rate_cents: 10000,
     in_maintenance: false,
+    listing_status: "aprovado",
   deposit_cents: null,
   km_limit_per_day: null,
     extra_km_cents: null,

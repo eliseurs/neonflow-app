@@ -6,6 +6,7 @@ import { STAGE } from "@/modules/bookings/model/booking.types";
 import { ReferralCard } from "@/modules/partners/components/ReferralCard";
 import { TRANSFER_STAGE } from "@/modules/transfers/model/transfer.types";
 import { formatCents, formatDateTime } from "@/shared/lib/format";
+import { LISTING_STATUS } from "@/modules/fleet/model/fleet.types";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { ErrorNote, Loading, Panel } from "@/shared/ui/Panel";
@@ -67,6 +68,7 @@ export function PartnerArea() {
                 <p className="flex-1 font-serif text-xl font-light">{v.name}</p>
                 <span className="font-mono text-sm text-bone/55">{v.plate}</span>
                 {v.in_maintenance && <Badge tone="warn">Em manutenção</Badge>}
+                {v.listing_status !== "aprovado" && <Badge tone={LISTING_STATUS[v.listing_status].tone}>{LISTING_STATUS[v.listing_status].label}</Badge>}
               </div>
             ))}
           </Section>

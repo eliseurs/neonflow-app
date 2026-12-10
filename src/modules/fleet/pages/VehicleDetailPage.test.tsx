@@ -1,18 +1,22 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bookingService } from "@/modules/bookings/services/booking.service";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { booking, vehicle } from "@/test/fixtures";
+import { PERMS } from "@/test/permissions";
 import { renderPage } from "@/test/render";
 import { fleetService } from "../services/fleet.service";
 import { VehicleDetailPage } from "./VehicleDetailPage";
 
 vi.mock("../services/fleet.service", () => ({
-  fleetService: { get: vi.fn(), stats: vi.fn(), maintenance: vi.fn(), addMaintenance: vi.fn(), removeMaintenance: vi.fn(), update: vi.fn(), list: vi.fn() },
+  fleetService: { get: vi.fn(), stats: vi.fn(), maintenance: vi.fn(), addMaintenance: vi.fn(), removeMaintenance: vi.fn(), update: vi.fn(), list: vi.fn(), setListing: vi.fn(), listingEvents: vi.fn() },
 }));
 vi.mock("@/modules/bookings/services/booking.service", () => ({ bookingService: { list: vi.fn() } }));
 vi.mock("@/modules/photos/services/photo.service", () => ({ photoService: { vehicle: () => Promise.resolve([]) } }));
 vi.mock("@/modules/partners/services/partners.service", () => ({ partnersService: { list: () => Promise.resolve([]) } }));
 
+const login = (role: "admin" | "central") =>
+  useAuthStore.setState({ token: "t", expiresAt: "2099-01-01T00:00:00Z", user: { id: "u1", name: "X", email: "x@neonflow.test", role, permissions: PERMS[role] } } as never);
 const open = () => renderPage(<VehicleDetailPage />, { path: "/frota/:id", route: "/frota/v1" });
 
 beforeEach(() => {
@@ -29,6 +33,8 @@ beforeEach(() => {
     { id: "m1", vehicle_id: "v1", date: "2026-10-01", kind: "preventiva", description: "Troca de óleo", cost_cents: 30000, odometer_km: 61000, workshop: "Oficina Teste", created_at: "" },
   ]);
   vi.mocked(bookingService.list).mockResolvedValue([booking({ id: "b9", client_name: "Cliente Antigo" })]);
+  vi.mocked(fleetService.listingEvents).mockResolvedValue([]);
+  login("admin");
 });
 
 describe("VehicleDetailPage", () => {
@@ -92,6 +98,29 @@ describe("VehicleDetailPage", () => {
     expect(vi.mocked(fleetService.update).mock.calls[0][1]).toMatchObject({
       year: 2015, doors: 4, fuel: "gasolina", color: "Preto", features: ["ar_condicionado", "camera_re"], description: "Sedã confortável.",
     });
+  });
+
+  it("situação do cadastro: o admin aprova, com histórico (RN-01.11)", async () => {
+    vi.mocked(fleetService.get).mockResolvedValue(vehicle({ listing_status: "pendente_titularidade" }));
+    vi.mocked(fleetService.listingEvents).mockResolvedValue([
+      { from_status: null, to_status: "pendente_titularidade", reason: "cadastro novo", user_id: "u1", role: "central", created_at: "2026-12-07T10:00:00-03:00" },
+    ]);
+    vi.mocked(fleetService.setListing).mockResolvedValue(vehicle());
+    open();
+    expect(await screen.findByText(/Não aparece no site/)).toBeInTheDocument();
+    expect(await screen.findByText("cadastro novo")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Alterar situação"), { target: { value: "aprovado" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(fleetService.setListing).toHaveBeenCalledWith("v1", { status: "aprovado", reason: "" }));
+  });
+
+  it("a central não vê a opção de aprovar", async () => {
+    login("central");
+    vi.mocked(fleetService.get).mockResolvedValue(vehicle({ listing_status: "pendente_seguro" }));
+    open();
+    const select = await screen.findByLabelText("Alterar situação");
+    expect(within(select).queryByRole("option", { name: "Aprovado para locação" })).toBeNull();
+    expect(within(select).getByRole("option", { name: "Bloqueado" })).toBeInTheDocument();
   });
 
   it("veículo inexistente", async () => {
